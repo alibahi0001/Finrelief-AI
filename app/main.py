@@ -27,9 +27,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# ---------------------------------------------------------------------------
-# CORS — allow all origins in development; restrict in production via env var
-# ---------------------------------------------------------------------------
+
 _allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*")
 _allowed_origins = (
     ["*"]

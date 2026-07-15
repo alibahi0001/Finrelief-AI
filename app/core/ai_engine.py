@@ -1,18 +1,3 @@
-"""
-ai_engine.py
-============
-Dedicated Google Gemini AI engine for FinRelief AI.
-
-Responsibilities
-----------------
-* Build rich, context-aware prompts from loan details and financial profile.
-* Call the Google Gemini API (gemini-1.5-flash) and return raw text.
-* Parse the raw text response into validated, structured Python dicts.
-* Provide deterministic rule-based fallbacks when Gemini is unavailable.
-
-All public helpers return plain Python dicts / strings so that FastAPI
-routers can serialise them directly via Pydantic response models.
-"""
 
 from __future__ import annotations
 
@@ -27,24 +12,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ---------------------------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------------------------
 
 GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
-GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
-# ---------------------------------------------------------------------------
-# Low-level Gemini call
-# ---------------------------------------------------------------------------
 
 
 def _call_gemini(prompt: str) -> str | None:
-    """Send *prompt* to Gemini and return the raw text response.
 
-    Returns ``None`` when the API is unavailable or an error occurs so that
-    callers can fall back to rule-based logic.
-    """
     if not GOOGLE_API_KEY:
         return None
 
@@ -60,12 +35,6 @@ def _call_gemini(prompt: str) -> str | None:
         print(f"[ai_engine] Gemini API error: {exc}")
         return None
 
-
-# ---------------------------------------------------------------------------
-# JSON extraction helper
-# ---------------------------------------------------------------------------
-
-
 def _extract_json(text: str) -> dict[str, Any] | None:
     """Try to extract the first JSON object from *text*."""
     # Strip markdown code fences if present
@@ -79,10 +48,6 @@ def _extract_json(text: str) -> dict[str, Any] | None:
     except json.JSONDecodeError:
         return None
 
-
-# ---------------------------------------------------------------------------
-# Prompt builders
-# ---------------------------------------------------------------------------
 
 
 def _financial_summary_block(financial_profile: dict[str, Any]) -> str:
